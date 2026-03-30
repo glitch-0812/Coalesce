@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coalesce — Puzzle Your World</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream: #F7F4EF;
+    --warm-white: #FDFCFA;
+    --ink: #1A1714;
+    --ink-soft: #3D3830;
+    --muted: #8C857A;
+    --gold: #B8975A;
+    --gold-light: #D4B87A;
+    --border: rgba(26,23,20,0.12);
+    --border-strong: rgba(26,23,20,0.22);
+    --section-gap: 120px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Jost', sans-serif;
+    background: var(--warm-white);
+    color: var(--ink);
+    font-weight: 300;
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 60px;
+    height: 72px;
+    background: rgba(253,252,250,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 40px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--gold); }
+
+  .nav-cta {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 10px 28px;
+    border: 1px solid var(--ink);
+    color: var(--ink);
+    text-decoration: none;
+    transition: all 0.25s;
+  }
+  .nav-cta:hover {
+    background: var(--ink);
+    color: var(--warm-white);
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    background: var(--cream);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 120px 60px 80px 80px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .hero-eyebrow::before {
+    content: '';
+    display: inline-block;
+    width: 32px;
+    height: 1px;
+    background: var(--gold);
+  }
+
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(64px, 7vw, 100px);
+    font-weight: 300;
+    line-height: 0.95;
+    color: var(--ink);
+    margin-bottom: 32px;
+    letter-spacing: -0.02em;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .hero-desc {
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--muted);
+    max-width: 380px;
+    margin-bottom: 52px;
+    font-weight: 300;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+  }
+
+  .btn-primary {
+    background: var(--ink);
+    color: var(--warm-white);
+    padding: 16px 40px;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: all 0.25s;
+    font-family: 'Jost', sans-serif;
+    font-weight: 400;
+    cursor: pointer;
+    border: none;
+  }
+
+  .btn-primary:hover { background: var(--gold); }
+
+  .btn-secondary {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px solid var(--gold);
+    padding-bottom: 2px;
+    transition: color 0.2s;
+  }
+
+  .btn-secondary:hover { color: var(--gold); }
+
+  .hero-right {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--ink);
+    overflow: hidden;
+  }
+
+  .hero-puzzle-bg {
+    position: absolute;
+    inset: 0;
+    opacity: 0.06;
+  }
+
+  .hero-puzzle-center {
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-stats {
+    position: absolute;
+    bottom: 60px;
+    left: 80px;
+    display: flex;
+    gap: 60px;
+    z-index: 2;
+  }
+
+  .stat-item {}
+  .stat-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 44px;
+    font-weight: 300;
+    color: var(--ink);
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* MARQUEE */
+  .marquee-wrap {
+    background: var(--ink);
+    padding: 20px 0;
+    overflow: hidden;
+  }
+
+  .marquee-track {
+    display: flex;
+    gap: 0;
+    animation: marquee 22s linear infinite;
+    white-space: nowrap;
+  }
+
+  .marquee-item {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px;
+    font-style: italic;
+    color: var(--gold);
+    letter-spacing: 0.06em;
+    padding: 0 48px;
+    opacity: 0.8;
+    flex-shrink: 0;
+  }
+
+  .marquee-sep {
+    color: rgba(184,151,90,0.4);
+    font-size: 10px;
+    display: inline-block;
+    vertical-align: middle;
+    margin-top: -2px;
+    flex-shrink: 0;
+  }
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* ABOUT */
+  .about {
+    padding: var(--section-gap) 80px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 100px;
+    align-items: center;
+  }
+
+  .about-visual {
+    position: relative;
+    height: 520px;
+  }
+
+  .about-img-card {
+    position: absolute;
+    background: var(--cream);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .about-img-card.large {
+    width: 75%;
+    height: 72%;
+    top: 0; left: 0;
+  }
+
+  .about-img-card.small {
+    width: 52%;
+    height: 48%;
+    bottom: 0; right: 0;
+    background: var(--ink);
+  }
+
+  .puzzle-svg-placeholder {
+    width: 100%;
+    height: 100%;
+  }
+
+  .about-content {}
+
+  .section-label {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-label::before {
+    content: '';
+    display: inline-block;
+    width: 28px;
+    height: 1px;
+    background: var(--gold);
+  }
+
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(38px, 4vw, 56px);
+    font-weight: 300;
+    line-height: 1.1;
+    color: var(--ink);
+    margin-bottom: 28px;
+    letter-spacing: -0.01em;
+  }
+
+  .section-title em { font-style: italic; color: var(--gold); }
+
+  .section-body {
+    font-size: 15px;
+    line-height: 1.9;
+    color: var(--muted);
+    margin-bottom: 20px;
+    font-weight: 300;
+  }
+
+  .values-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: 40px;
+  }
+
+  .value-item {
+    padding: 22px 24px;
+    border: 1px solid var(--border);
+    background: var(--cream);
+  }
+
+  .value-icon {
+    width: 32px;
+    height: 32px;
+    margin-bottom: 12px;
+  }
+
+  .value-name {
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+
+  .value-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* COLLECTIONS */
+  .collections {
+    background: var(--cream);
+    padding: var(--section-gap) 80px;
+  }
+
+  .collections-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 64px;
+  }
+
+  .collections-header-left {}
+  .collections-header-right {}
+
+  .collections-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    margin-bottom: 2px;
+  }
+
+  .product-card {
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .product-card:hover .product-overlay { opacity: 1; }
+  .product-card:hover .product-img-bg { transform: scale(1.04); }
+
+  .product-img-bg {
+    height: 380px;
+    background: var(--ink);
+    transition: transform 0.5s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .product-card:nth-child(2) .product-img-bg { background: #2C2820; }
+  .product-card:nth-child(3) .product-img-bg { background: #231F1A; }
+
+  .product-piece-pattern {
+    opacity: 0.18;
+    position: absolute;
+    inset: 0;
+  }
+
+  .product-label-area {
+    background: var(--warm-white);
+    padding: 24px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .product-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+
+  .product-pieces {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .product-price {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    color: var(--gold);
+  }
+
+  .product-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(26,23,20,0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.35s;
+  }
+
+  .overlay-btn {
+    background: var(--warm-white);
+    color: var(--ink);
+    padding: 14px 36px;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    text-decoration: none;
+    font-family: 'Jost', sans-serif;
+    font-weight: 400;
+    transition: all 0.2s;
+  }
+
+  .overlay-btn:hover { background: var(--gold); color: white; }
+
+  /* Featured banner */
+  .featured-banner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--ink);
+    margin-top: 2px;
+  }
+
+  .featured-visual {
+    height: 280px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-right: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .featured-content {
+    padding: 50px 60px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .featured-label {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 18px;
+  }
+
+  .featured-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 38px;
+    font-weight: 300;
+    color: var(--warm-white);
+    margin-bottom: 16px;
+    line-height: 1.1;
+  }
+
+  .featured-desc {
+    font-size: 14px;
+    color: rgba(253,252,250,0.5);
+    line-height: 1.8;
+    margin-bottom: 30px;
+  }
+
+  .btn-gold {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--warm-white);
+    padding: 14px 36px;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    text-decoration: none;
+    font-family: 'Jost', sans-serif;
+    font-weight: 400;
+    transition: background 0.2s;
+    align-self: flex-start;
+  }
+
+  .btn-gold:hover { background: var(--gold-light); }
+
+  /* PROCESS */
+  .process {
+    padding: var(--section-gap) 80px;
+  }
+
+  .process-header {
+    text-align: center;
+    max-width: 560px;
+    margin: 0 auto 80px;
+  }
+
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+  }
+
+  .step-card {
+    background: var(--warm-white);
+    padding: 48px 36px;
+    position: relative;
+  }
+
+  .step-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 72px;
+    font-weight: 300;
+    color: rgba(26,23,20,0.07);
+    line-height: 1;
+    margin-bottom: 24px;
+  }
+
+  .step-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--ink);
+    margin-bottom: 12px;
+  }
+
+  .step-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+
+  .step-line {
+    position: absolute;
+    top: 48px;
+    right: 0;
+    width: 1px;
+    height: 40px;
+    background: var(--gold);
+    opacity: 0.4;
+  }
+
+  /* TESTIMONIALS */
+  .testimonials {
+    background: var(--cream);
+    padding: var(--section-gap) 80px;
+  }
+
+  .testimonials-header {
+    text-align: center;
+    margin-bottom: 64px;
+  }
+
+  .testimonials-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+
+  .testimonial-card {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    padding: 40px 36px;
+  }
+
+  .quote-mark {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 64px;
+    font-weight: 300;
+    color: var(--gold);
+    line-height: 0.6;
+    margin-bottom: 24px;
+    display: block;
+  }
+
+  .testimonial-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 19px;
+    font-style: italic;
+    font-weight: 300;
+    line-height: 1.7;
+    color: var(--ink-soft);
+    margin-bottom: 28px;
+  }
+
+  .testimonial-author {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .author-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    color: var(--gold);
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .author-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+    letter-spacing: 0.04em;
+  }
+
+  .author-title {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* CONTACT */
+  .contact {
+    padding: var(--section-gap) 80px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 100px;
+    align-items: start;
+  }
+
+  .contact-left {}
+
+  .contact-info {
+    margin-top: 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .contact-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .contact-row:last-child { border-bottom: none; }
+
+  .contact-icon {
+    width: 36px;
+    height: 36px;
+    background: var(--cream);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .contact-detail-label {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .contact-detail-val {
+    font-size: 14px;
+    color: var(--ink);
+    font-weight: 400;
+  }
+
+  .contact-right {}
+
+  .form-group {
+    margin-bottom: 20px;
+  }
+
+  .form-label {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    background: var(--cream);
+    border: 1px solid var(--border);
+    padding: 14px 18px;
+    font-family: 'Jost', sans-serif;
+    font-size: 14px;
+    font-weight: 300;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+
+  .form-input:focus, .form-textarea:focus, .form-select:focus {
+    border-color: var(--gold);
+  }
+
+  .form-textarea { resize: vertical; min-height: 120px; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  /* FOOTER */
+  footer {
+    background: var(--ink);
+    padding: 72px 80px 40px;
+  }
+
+  .footer-top {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 60px;
+    padding-bottom: 60px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    margin-bottom: 40px;
+  }
+
+  .footer-brand {}
+
+  .footer-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 30px;
+    font-weight: 600;
+    color: var(--warm-white);
+    letter-spacing: 0.08em;
+    margin-bottom: 18px;
+    display: block;
+  }
+
+  .footer-tagline {
+    font-size: 13px;
+    color: rgba(253,252,250,0.4);
+    line-height: 1.8;
+    margin-bottom: 28px;
+    max-width: 280px;
+  }
+
+  .social-links {
+    display: flex;
+    gap: 12px;
+  }
+
+  .social-link {
+    width: 36px;
+    height: 36px;
+    border: 1px solid rgba(255,255,255,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(253,252,250,0.5);
+    text-decoration: none;
+    font-size: 12px;
+    transition: all 0.2s;
+  }
+
+  .social-link:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .footer-col-title {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 20px;
+  }
+
+  .footer-links {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .footer-links a {
+    font-size: 13px;
+    color: rgba(253,252,250,0.45);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .footer-links a:hover { color: var(--warm-white); }
+
+  .footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .footer-copy {
+    font-size: 12px;
+    color: rgba(253,252,250,0.3);
+    letter-spacing: 0.04em;
+  }
+
+  /* ANIMATIONS */
+  .fade-up {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .fade-up.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* PUZZLE SVG PIECES */
+  .hero-puzzle-svg {
+    width: 360px;
+    height: 360px;
+    position: relative;
+    z-index: 2;
+  }
+
+  @media (max-width: 1100px) {
+    nav { padding: 0 30px; }
+    .hero { grid-template-columns: 1fr; }
+    .hero-right { display: none; }
+    .hero-left { padding: 140px 40px 80px; }
+    .hero-stats { left: 40px; }
+    .about { grid-template-columns: 1fr; padding: 80px 40px; gap: 60px; }
+    .about-visual { display: none; }
+    .collections { padding: 80px 40px; }
+    .collections-grid { grid-template-columns: 1fr 1fr; }
+    .featured-banner { grid-template-columns: 1fr; }
+    .featured-visual { display: none; }
+    .steps-grid { grid-template-columns: 1fr 1fr; }
+    .testimonials { padding: 80px 40px; }
+    .testimonials-grid { grid-template-columns: 1fr; }
+    .contact { grid-template-columns: 1fr; padding: 80px 40px; }
+    footer { padding: 60px 40px 32px; }
+    .footer-top { grid-template-columns: 1fr 1fr; }
+    .process { padding: 80px 40px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">Coalesce</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#collections">Collections</a></li>
+    <li><a href="#process">Craft</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#collections" class="nav-cta">Shop Now</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-eyebrow">Est. 2024 — Handcrafted Puzzles</div>
+    <h1 class="hero-title">
+      Every piece<br>
+      <em>finds its</em><br>
+      place
+    </h1>
+    <p class="hero-desc">
+      Coalesce crafts premium jigsaw puzzles that transform quiet moments into meditative journeys — where artistry and precision come together, one piece at a time.
+    </p>
+    <div class="hero-actions">
+      <a href="#collections" class="btn-primary">Explore Collections</a>
+      <a href="#about" class="btn-secondary">Our Story</a>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <svg class="hero-puzzle-bg" viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg">
+      <!-- Repeating subtle puzzle grid -->
+      <defs>
+        <pattern id="puzzlePattern" x="0" y="0" width="100" height="100" patternUnits="userSpaceOnUse">
+          <path d="M10,10 L40,10 Q50,0 60,10 L90,10 L90,40 Q100,50 90,60 L90,90 L60,90 Q50,100 40,90 L10,90 L10,60 Q0,50 10,40 Z" fill="none" stroke="white" stroke-width="1"/>
+        </pattern>
+      </defs>
+      <rect width="600" height="600" fill="url(#puzzlePattern)"/>
+    </svg>
+
+    <!-- Main puzzle SVG -->
+    <svg class="hero-puzzle-svg" viewBox="0 0 360 360" xmlns="http://www.w3.org/2000/svg" fill="none">
+      <defs>
+        <filter id="glow">
+          <feGaussianBlur stdDeviation="3" result="blur"/>
+          <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+        </filter>
+      </defs>
+
+      <!-- Puzzle piece 1 (top-left) -->
+      <path d="M60,60 L150,60 Q160,45 170,60 L180,60 L180,150 Q165,160 180,170 L180,180 L90,180 L90,170 Q75,160 90,150 L90,60 Z" fill="#B8975A" opacity="0.9"/>
+
+      <!-- Puzzle piece 2 (top-right) -->
+      <path d="M195,60 L280,60 L280,150 Q295,160 280,170 L280,180 L195,180 Q210,170 195,160 L195,60 Z" fill="#D4B87A" opacity="0.85"/>
+
+      <!-- Puzzle piece 3 (bottom-left) -->
+      <path d="M60,195 L90,195 Q75,185 90,175 L90,195 L180,195 L180,280 Q165,290 180,300 L90,300 L60,300 L60,195 Z" fill="rgba(253,252,250,0.12)" opacity="1"/>
+
+      <!-- Puzzle piece 4 (bottom-right) — "missing" piece glowing -->
+      <path d="M195,195 L280,195 L280,300 L195,300 Q210,290 195,280 L195,195 Z" fill="none" stroke="#B8975A" stroke-width="1.5" stroke-dasharray="6,4" opacity="0.6"/>
+
+      <!-- Floating piece coming in -->
+      <g transform="translate(240, 310) rotate(-15)">
+        <path d="M0,0 L50,0 L50,50 Q35,60 50,70 L0,70 L0,0 Z" fill="#B8975A" opacity="0.95"/>
+      </g>
+
+      <!-- Decorative lines -->
+      <line x1="60" y1="40" x2="290" y2="40" stroke="rgba(184,151,90,0.3)" stroke-width="0.5"/>
+      <line x1="60" y1="320" x2="290" y2="320" stroke="rgba(184,151,90,0.3)" stroke-width="0.5"/>
+      <line x1="40" y1="60" x2="40" y2="300" stroke="rgba(184,151,90,0.3)" stroke-width="0.5"/>
+      <line x1="310" y1="60" x2="310" y2="300" stroke="rgba(184,151,90,0.3)" stroke-width="0.5"/>
+
+      <!-- Corner dots -->
+      <circle cx="60" cy="40" r="3" fill="#B8975A" opacity="0.5"/>
+      <circle cx="290" cy="40" r="3" fill="#B8975A" opacity="0.5"/>
+      <circle cx="60" cy="320" r="3" fill="#B8975A" opacity="0.5"/>
+      <circle cx="290" cy="320" r="3" fill="#B8975A" opacity="0.5"/>
+    </svg>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat-item">
+      <div class="stat-num">48+</div>
+      <div class="stat-label">Unique Designs</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">500–5000</div>
+      <div class="stat-label">Piece Ranges</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">100%</div>
+      <div class="stat-label">Premium Materials</div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span class="marquee-item">Handcrafted Quality</span><span class="marquee-sep">◆</span>
+    <span class="marquee-item">Precision Cut Pieces</span><span class="marquee-sep">◆</span>
+    <span class="marquee-item">Curated Artwork</span><span class="marquee-sep">◆</span>
+    <span class="marquee-item">Mindful Play</span><span class="marquee-sep">◆</span>
+    <span class="marquee-item">Premium Materials</span><span class="marquee-sep">◆</span>
+    <span class="marquee-item">Gifted with Care</span><span class="marquee-sep">◆</span>
+    <span class="marquee-item">Handcrafted Quality</span><span class="marquee-sep">◆</span>
+    <span class="marquee-item">Precision Cut Pieces</span><span class="marquee-sep">◆</span>
+    <span class="marquee-item">Curated Artwork</span><span class="marquee-sep">◆</span>
+    <span class="marquee-item">Mindful Play</span><span class="marquee-sep">◆</span>
+    <span class="marquee-item">Premium Materials</span><span class="marquee-sep">◆</span>
+    <span class="marquee-item">Gifted with Care</span><span class="marquee-sep">◆</span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="about-visual fade-up">
+    <div class="about-img-card large">
+      <svg class="puzzle-svg-placeholder" viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+        <rect width="400" height="300" fill="#2C2820"/>
+        <!-- Puzzle layout illustration -->
+        <path d="M60,50 L160,50 Q175,38 190,50 L200,50 L200,150 Q188,165 200,175 L200,200 L100,200 L100,175 Q88,165 100,150 L100,50 Z" fill="#B8975A" opacity="0.6"/>
+        <path d="M215,50 L315,50 L315,150 Q303,165 315,175 L315,200 L215,200 Q227,190 215,175 L215,50 Z" fill="#D4B87A" opacity="0.45"/>
+        <path d="M60,215 L100,215 L100,315 L60,315 Z" fill="rgba(184,151,90,0.2)"/>
+        <text x="50%" y="88%" font-family="Cormorant Garamond, serif" font-size="16" fill="rgba(253,252,250,0.35)" text-anchor="middle" font-style="italic">where pieces become art</text>
+      </svg>
+    </div>
+    <div class="about-img-card small">
+      <svg class="puzzle-svg-placeholder" viewBox="0 0 280 220" xmlns="http://www.w3.org/2000/svg">
+        <rect width="280" height="220" fill="#1A1714"/>
+        <!-- decorative scattered pieces -->
+        <g opacity="0.7">
+          <path d="M30,30 L80,30 L80,70 Q70,80 80,90 L30,90 L30,30 Z" fill="#B8975A" opacity="0.8"/>
+          <path d="M100,50 L140,50 L140,100 L100,100 Q110,90 100,80 Z" fill="#D4B87A" opacity="0.6"/>
+          <path d="M160,30 L220,30 L220,80 L160,80 Q175,70 160,60 Z" fill="#B8975A" opacity="0.5"/>
+          <path d="M50,120 L100,120 Q90,110 100,100 L50,100 Z" fill="rgba(184,151,90,0.4)" transform="rotate(-8,75,110)"/>
+        </g>
+        <text x="50%" y="88%" font-family="Cormorant Garamond, serif" font-size="14" fill="rgba(253,252,250,0.4)" text-anchor="middle">500+ Pieces</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="about-content fade-up">
+    <div class="section-label">Our Story</div>
+    <h2 class="section-title">
+      Born from the<br>
+      joy of <em>coming</em><br>
+      together
+    </h2>
+    <p class="section-body">
+      Coalesce was founded on a simple belief: that in a world of constant noise, there is profound beauty in slowing down, focusing, and watching something whole emerge from fragments.
+    </p>
+    <p class="section-body">
+      Every puzzle we create begins with hand-selected artwork — from serene landscapes to bold abstractions — printed on premium 2mm thick board and precision-cut for a satisfying, seamless fit.
+    </p>
+
+    <div class="values-row">
+      <div class="value-item">
+        <svg class="value-icon" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M8,8 L16,8 Q20,4 24,8 L24,16 Q28,20 24,24 L16,24 Q12,28 8,24 L8,16 Q4,12 8,8 Z" stroke="#B8975A" stroke-width="1.2" fill="none"/>
+        </svg>
+        <div class="value-name">Precision Cut</div>
+        <div class="value-desc">Every piece fits perfectly — no forcing, no frustration.</div>
+      </div>
+      <div class="value-item">
+        <svg class="value-icon" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="16" cy="16" r="10" stroke="#B8975A" stroke-width="1.2"/>
+          <path d="M10,16 L14,20 L22,12" stroke="#B8975A" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>
+        <div class="value-name">Premium Materials</div>
+        <div class="value-desc">FSC-certified board, linen-finish paper, vibrant inks.</div>
+      </div>
+      <div class="value-item">
+        <svg class="value-icon" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M6,26 L16,6 L26,26" stroke="#B8975A" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+          <path d="M10,20 L22,20" stroke="#B8975A" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>
+        <div class="value-name">Curated Art</div>
+        <div class="value-desc">Original artwork selected for depth, mood, and beauty.</div>
+      </div>
+      <div class="value-item">
+        <svg class="value-icon" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M8,16 C8,10 12,6 16,6 C20,6 24,10 24,16 C24,22 20,26 16,26 C12,26 8,22 8,16 Z" stroke="#B8975A" stroke-width="1.2" fill="none"/>
+          <path d="M16,11 L16,16 L20,18" stroke="#B8975A" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>
+        <div class="value-name">Mindful Gifting</div>
+        <div class="value-desc">Beautifully boxed — ready to give, ready to treasure.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COLLECTIONS -->
+<section class="collections" id="collections">
+  <div class="collections-header fade-up">
+    <div class="collections-header-left">
+      <div class="section-label">Shop</div>
+      <h2 class="section-title" style="margin-bottom:0;">Our Collections</h2>
+    </div>
+    <a href="#contact" class="btn-secondary" style="white-space:nowrap;">View All Puzzles</a>
+  </div>
+
+  <div class="collections-grid">
+    <!-- Card 1 -->
+    <div class="product-card fade-up">
+      <div class="product-img-bg">
+        <svg class="product-piece-pattern" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="pp1" x="0" y="0" width="75" height="75" patternUnits="userSpaceOnUse">
+              <path d="M5,5 L30,5 Q37,0 44,5 L70,5 L70,30 Q75,37 70,44 L70,70 L44,70 Q37,75 30,70 L5,70 L5,44 Q0,37 5,30 Z" fill="none" stroke="white" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <rect width="300" height="300" fill="url(#pp1)"/>
+        </svg>
+        <svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" style="position:relative;z-index:1;">
+          <path d="M10,10 L40,10 Q50,2 60,10 L70,10 L70,40 Q78,50 70,60 L70,70 L40,70 Q30,78 20,70 L10,70 L10,40 Q2,30 10,20 Z" fill="#B8975A" opacity="0.9"/>
+        </svg>
+        <div class="product-overlay">
+          <a href="#contact" class="overlay-btn">View Details</a>
+        </div>
+      </div>
+      <div class="product-label-area">
+        <div>
+          <div class="product-name">Autumn Reverie</div>
+          <div class="product-pieces">1000 pieces</div>
+        </div>
+        <div class="product-price">₹1,499</div>
+      </div>
+    </div>
+
+    <!-- Card 2 -->
+    <div class="product-card fade-up">
+      <div class="product-img-bg">
+        <svg class="product-piece-pattern" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="pp2" x="0" y="0" width="60" height="60" patternUnits="userSpaceOnUse">
+              <path d="M5,5 L25,5 Q30,0 35,5 L55,5 L55,25 Q60,30 55,35 L55,55 L35,55 Q30,60 25,55 L5,55 L5,35 Q0,30 5,25 Z" fill="none" stroke="rgba(212,184,122,0.7)" stroke-width="0.8"/>
+            </pattern>
+          </defs>
+          <rect width="300" height="300" fill="url(#pp2)"/>
+        </svg>
+        <svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" style="position:relative;z-index:1;">
+          <circle cx="40" cy="40" r="28" stroke="#D4B87A" stroke-width="1.5"/>
+          <path d="M20,40 L35,25 L55,45 L45,55 Z" fill="#D4B87A" opacity="0.7"/>
+        </svg>
+        <div class="product-overlay">
+          <a href="#contact" class="overlay-btn">View Details</a>
+        </div>
+      </div>
+      <div class="product-label-area">
+        <div>
+          <div class="product-name">Ocean Depths</div>
+          <div class="product-pieces">500 pieces</div>
+        </div>
+        <div class="product-price">₹999</div>
+      </div>
+    </div>
+
+    <!-- Card 3 -->
+    <div class="product-card fade-up">
+      <div class="product-img-bg">
+        <svg class="product-piece-pattern" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="pp3" x="0" y="0" width="90" height="90" patternUnits="userSpaceOnUse">
+              <path d="M8,8 L37,8 Q45,0 53,8 L82,8 L82,37 Q90,45 82,53 L82,82 L53,82 Q45,90 37,82 L8,82 L8,53 Q0,45 8,37 Z" fill="none" stroke="rgba(184,151,90,0.5)" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <rect width="300" height="300" fill="url(#pp3)"/>
+        </svg>
+        <svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" style="position:relative;z-index:1;">
+          <rect x="10" y="10" width="26" height="26" fill="#B8975A" opacity="0.8"/>
+          <rect x="44" y="10" width="26" height="26" fill="#D4B87A" opacity="0.6"/>
+          <rect x="10" y="44" width="26" height="26" fill="#D4B87A" opacity="0.5"/>
+          <rect x="44" y="44" width="26" height="26" fill="#B8975A" opacity="0.7"/>
+        </svg>
+        <div class="product-overlay">
+          <a href="#contact" class="overlay-btn">View Details</a>
+        </div>
+      </div>
+      <div class="product-label-area">
+        <div>
+          <div class="product-name">Mosaic City</div>
+          <div class="product-pieces">2000 pieces</div>
+        </div>
+        <div class="product-price">₹2,299</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Featured Banner -->
+  <div class="featured-banner fade-up">
+    <div class="featured-visual">
+      <svg width="200" height="200" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M40,40 L100,40 Q115,28 130,40 L160,40 L160,100 Q172,115 160,130 L160,160 L100,160 Q85,172 70,160 L40,160 L40,100 Q28,85 40,70 Z" stroke="#B8975A" stroke-width="1.5" fill="none"/>
+        <path d="M60,60 L100,60 L100,100 L60,100 Z" fill="#B8975A" opacity="0.3"/>
+        <path d="M105,60 L140,60 L140,95 L105,95 Z" fill="#D4B87A" opacity="0.25"/>
+        <path d="M60,105 L95,105 L95,140 L60,140 Z" fill="#B8975A" opacity="0.2"/>
+        <circle cx="100" cy="100" r="4" fill="#B8975A"/>
+        <text x="50%" y="92%" text-anchor="middle" font-family="Cormorant Garamond, serif" font-size="13" fill="rgba(184,151,90,0.5)" font-style="italic">signature edition</text>
+      </svg>
+    </div>
+    <div class="featured-content">
+      <div class="featured-label">New Release</div>
+      <h3 class="featured-title">The Signature<br>Collection</h3>
+      <p class="featured-desc">
+        Our most ambitious series yet — 5000-piece masterworks featuring museum-quality reproductions of iconic artworks, precision-cut with our proprietary die.
+      </p>
+      <a href="#contact" class="btn-gold">Enquire Now</a>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="process" id="process">
+  <div class="process-header fade-up">
+    <div class="section-label" style="justify-content:center;">The Craft</div>
+    <h2 class="section-title" style="text-align:center;">From art to<br><em>your hands</em></h2>
+  </div>
+
+  <div class="steps-grid fade-up">
+    <div class="step-card">
+      <div class="step-num">01</div>
+      <div class="step-title">Art Curation</div>
+      <p class="step-desc">Our team handpicks artwork from illustrators and photographers worldwide — choosing images with depth, detail, and emotional resonance.</p>
+      <div class="step-line"></div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">02</div>
+      <div class="step-title">Print Mastery</div>
+      <p class="step-desc">We use archival-grade inks on premium linen-finish paper, delivering vivid, fade-resistant color that brings each image to life.</p>
+      <div class="step-line"></div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">03</div>
+      <div class="step-title">Precision Cutting</div>
+      <p class="step-desc">Our custom die-cutting machines shape each puzzle with micrometer precision, ensuring every piece clicks satisfyingly into place.</p>
+      <div class="step-line"></div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">04</div>
+      <div class="step-title">Elegant Packaging</div>
+      <p class="step-desc">Each puzzle is sealed in a beautiful matte-finished box — designed to be given as a gift or displayed as an object of art in itself.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <div class="testimonials-header fade-up">
+    <div class="section-label" style="justify-content:center;">Voices</div>
+    <h2 class="section-title" style="text-align:center; margin-bottom: 0;">What people are <em>saying</em></h2>
+  </div>
+
+  <div class="testimonials-grid">
+    <div class="testimonial-card fade-up">
+      <span class="quote-mark">"</span>
+      <p class="testimonial-text">The quality of Coalesce puzzles is unlike anything I've experienced. The pieces fit together with such a satisfying click — you can tell this is made by people who genuinely care.</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">PR</div>
+        <div>
+          <div class="author-name">Priya Ramesh</div>
+          <div class="author-title">Puzzle Collector, Mumbai</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-card fade-up">
+      <span class="quote-mark">"</span>
+      <p class="testimonial-text">I gifted the Autumn Reverie puzzle to my mother and she was moved to tears by the packaging alone. It arrived like a piece of art. Coalesce understands gifting.</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">AK</div>
+        <div>
+          <div class="author-name">Arjun Khanna</div>
+          <div class="author-title">Interior Designer, Delhi</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-card fade-up">
+      <span class="quote-mark">"</span>
+      <p class="testimonial-text">In a world full of generic puzzles, Coalesce stands apart. The artwork is thoughtfully chosen, the pieces are satisfyingly thick, and the experience is genuinely meditative.</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">SR</div>
+        <div>
+          <div class="author-name">Sneha Rodrigues</div>
+          <div class="author-title">Mindfulness Coach, Bangalore</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <div class="contact-left fade-up">
+    <div class="section-label">Get in Touch</div>
+    <h2 class="section-title">Let's find the<br>right <em>puzzle</em><br>for you</h2>
+    <p class="section-body">
+      Whether you're purchasing for yourself, looking for the perfect gift, or interested in bulk and corporate orders — we'd love to help you find exactly the right piece.
+    </p>
+
+    <div class="contact-info">
+      <div class="contact-row">
+        <div class="contact-icon">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M2,4 L8,9 L14,4" stroke="#B8975A" stroke-width="1.2" stroke-linecap="round"/>
+            <rect x="1" y="3" width="14" height="10" rx="1" stroke="#B8975A" stroke-width="1.2"/>
+          </svg>
+        </div>
+        <div>
+          <div class="contact-detail-label">Email</div>
+          <div class="contact-detail-val">hello@coalesce.in</div>
+        </div>
+      </div>
+      <div class="contact-row">
+        <div class="contact-icon">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M8,1 C5.2,1 3,3.2 3,6 C3,9.5 8,15 8,15 C8,15 13,9.5 13,6 C13,3.2 10.8,1 8,1 Z" stroke="#B8975A" stroke-width="1.2"/>
+            <circle cx="8" cy="6" r="1.5" stroke="#B8975A" stroke-width="1.2"/>
+          </svg>
+        </div>
+        <div>
+          <div class="contact-detail-label">Location</div>
+          <div class="contact-detail-val">Pune, Maharashtra, India</div>
+        </div>
+      </div>
+      <div class="contact-row">
+        <div class="contact-icon">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="1" y="2" width="14" height="12" rx="1" stroke="#B8975A" stroke-width="1.2"/>
+            <path d="M5,7 L8,10 L11,7" stroke="#B8975A" stroke-width="1.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="contact-detail-label">Instagram</div>
+          <div class="contact-detail-val">@coalesce.puzzles</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="contact-right fade-up">
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">First Name</label>
+        <input type="text" class="form-input" placeholder="Arjun">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Last Name</label>
+        <input type="text" class="form-input" placeholder="Khanna">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email Address</label>
+      <input type="email" class="form-input" placeholder="your@email.com">
+    </div>
+    <div class="form-group">
+      <label class="form-label">I'm interested in</label>
+      <select class="form-select">
+        <option value="">Select an option</option>
+        <option>A specific puzzle</option>
+        <option>Gift for someone special</option>
+        <option>Bulk / Corporate Order</option>
+        <option>Custom puzzle commission</option>
+        <option>General enquiry</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Message</label>
+      <textarea class="form-textarea" placeholder="Tell us more about what you're looking for..."></textarea>
+    </div>
+    <button class="btn-primary" style="width:100%; padding: 18px;" onclick="alert('Thank you! We\'ll be in touch soon.')">Send Message</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <span class="footer-logo">Coalesce</span>
+      <p class="footer-tagline">Premium jigsaw puzzles crafted for the mindful, the curious, and those who believe the best things come together piece by piece.</p>
+      <div class="social-links">
+        <a href="#" class="social-link">in</a>
+        <a href="#" class="social-link">ig</a>
+        <a href="#" class="social-link">fb</a>
+      </div>
+    </div>
+    <div>
+      <div class="footer-col-title">Collections</div>
+      <ul class="footer-links">
+        <li><a href="#">Classic Series</a></li>
+        <li><a href="#">Signature Edition</a></li>
+        <li><a href="#">Kids Collection</a></li>
+        <li><a href="#">Gift Sets</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Company</div>
+      <ul class="footer-links">
+        <li><a href="#">Our Story</a></li>
+        <li><a href="#">The Craft</a></li>
+        <li><a href="#">Press & Media</a></li>
+        <li><a href="#">Careers</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Support</div>
+      <ul class="footer-links">
+        <li><a href="#">Shipping & Returns</a></li>
+        <li><a href="#">FAQ</a></li>
+        <li><a href="#">Wholesale</a></li>
+        <li><a href="#">Contact Us</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2024 Coalesce. All rights reserved.</div>
+    <div class="footer-copy">Privacy Policy · Terms of Service</div>
+  </div>
+</footer>
+
+<script>
+  // Intersection Observer for fade-up animations
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => {
+          entry.target.classList.add('visible');
+        }, 80 * i);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+  // Nav scroll behaviour
+  const nav = document.querySelector('nav');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 60) {
+      nav.style.borderBottomColor = 'rgba(26,23,20,0.18)';
+    } else {
+      nav.style.borderBottomColor = 'rgba(26,23,20,0.12)';
+    }
+  });
+</script>
+</body>
+</html>
